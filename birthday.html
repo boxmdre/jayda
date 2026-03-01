@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>احبك يا فقية</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, #4a0000, #200000);
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            perspective: 1000px;
+        }
+
+        /* حاوية القلب والهالة */
+        .heart-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        /* تأثير الـ Glow Pulse (الهالة الضوئية) */
+        .glow-pulse {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 75, 43, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: ambientGlow 4s infinite ease-in-out;
+            pointer-events: none; /* عشان ما تعيق الضغط على القلب */
+            z-index: -1;
+        }
+
+        @keyframes ambientGlow {
+            0%, 100% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.6); opacity: 0.8; }
+        }
+
+        /* تصميم القلب المتناسق */
+        .heart-box {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .heart-shape {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background-color: #ff4b2b;
+            transform: rotate(-45deg);
+            box-shadow: 0 0 40px rgba(255, 75, 43, 0.6);
+            border-radius: 0 0 10px 10px;
+        }
+        .heart-shape::before, .heart-shape::after {
+            content: "";
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background-color: #ff4b2b;
+            border-radius: 50%;
+        }
+        .heart-shape::before { top: -75px; left: 0; }
+        .heart-shape::after { left: 75px; top: 0; }
+
+        .pulse {
+            animation: pulseAnim 1.5s infinite ease-in-out;
+        }
+        @keyframes pulseAnim {
+            0%, 100% { transform: scale(1) rotate(-45deg); }
+            50% { transform: scale(1.1) rotate(-45deg); }
+        }
+
+        .shake {
+            animation: shakeAnim 0.3s ease-in-out !important;
+        }
+        @keyframes shakeAnim {
+            0%, 100% { transform: rotate(-45deg) scale(1); }
+            50% { transform: rotate(-45deg) scale(1.2) translateX(5px); }
+        }
+
+        .explode {
+            animation: explodeAnim 0.8s forwards ease-out;
+        }
+        @keyframes explodeAnim {
+            0% { transform: scale(1) rotate(-45deg); opacity: 1; }
+            100% { transform: scale(5) rotate(-45deg); opacity: 0; }
+        }
+
+        /* الرسالة النهائية */
+        #final-message {
+            position: absolute;
+            width: 85%;
+            max-width: 550px;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 50px 30px;
+            border-radius: 24px;
+            text-align: center;
+            display: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            z-index: 100;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #final-message.show {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* التوقيع السفلي باللون الذهبي المطفي */
+        .footer-credit {
+            position: absolute;
+            bottom: 30px;
+            color: #f02f2f;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            z-index: 5;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        .music-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #d4af37;
+            border: 1px solid #d4af37;
+            padding: 8px 12px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 12px;
+            z-index: 1000;
+        }
+
+        .small-heart {
+            position: absolute;
+            color: #ff4d6d;
+            font-size: 20px;
+            pointer-events: none;
+            animation: fly 3.5s forwards linear;
+        }
+        @keyframes fly {
+            0% { transform: translate(var(--sx), var(--sy)) scale(0); opacity: 1; }
+            100% { transform: translate(50vw, 50vh) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="music-toggle" id="musicBtn">🎵 تشغيل الموسيقى</button>
+
+    <audio id="bgMusic" loop>
+        <source src="the_mountain.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="heart-container">
+        <div class="glow-pulse" id="glow"></div>
+        <div class="heart-box" id="heartBox">
+            <div class="heart-shape pulse" id="mainHeart"></div>
+        </div>
+    </div>
+
+    <div id="final-message">
+        <h1 style="color: #1d1d1f;">كل عاممم وانتي بخير❤️</h1>
+        <p style="color: #424245;">
+    احبك يا جيداء الله يديم علاقتنا سنين واعوام وابي هل المرة اشكرك ما يمديك تمنعيني واككاكاا. شكرا على وجودك في حياتي لك اثر وفضل كبير ما انساه الله يقدرني اني ارده لك وترا يعيوني وجودك ازاح مرارة الحياة الله يسعدك ويوفقك في حياتك ويسهل امورك كلها ويزوجنا بعض. واخيرا يا جيداء خليك زي ما انتي لا تهتمين بكلام الناس وربي شخصيتك تدوب وخلتني اتعلق فيك يا حلوك ويديمك لي
+        </p>
+    </div>
+
+    <div class="footer-credit">
+        Created by Khaled for Queen Jayda
+    </div>
+
+    <script>
+        const heartBox = document.getElementById('heartBox');
+        const mainHeart = document.getElementById('mainHeart');
+        const finalMessage = document.getElementById('final-message');
+        const glow = document.getElementById('glow');
+        const musicBtn = document.getElementById('musicBtn');
+        const bgMusic = document.getElementById('bgMusic');
+        let clicks = 0;
+        let isDead = false;
+
+        musicBtn.onclick = () => {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicBtn.innerText = "⏸ إيقاف الموسيقى";
+            } else {
+                bgMusic.pause();
+                musicBtn.innerText = "🎵 تشغيل الموسيقى";
+            }
+        };
+
+        function spawnHearts() {
+            if(isDead) return;
+            const h = document.createElement('div');
+            h.innerHTML = '❤️';
+            h.className = 'small-heart';
+            h.style.setProperty('--sx', Math.random() * 100 + 'vw');
+            h.style.setProperty('--sy', Math.random() * 100 + 'vh');
+            h.style.left = '0'; h.style.top = '0';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 3500);
+        }
+        setInterval(spawnHearts, 400);
+
+        heartBox.onclick = function() {
+            if (bgMusic.paused) bgMusic.play();
+            if(isDead) return;
+            clicks++;
+
+            mainHeart.classList.add('shake');
+            setTimeout(() => mainHeart.classList.remove('shake'), 300);
+
+            if(clicks === 3) {
+                isDead = true;
+                mainHeart.classList.remove('pulse');
+                mainHeart.classList.add('explode');
+                glow.style.display = 'none'; // إخفاء الهالة عند الانفجار
+                
+                setTimeout(() => {
+                    heartBox.style.display = 'none';
+                    finalMessage.classList.add('show');
+                }, 800);
+            }
+        };
+    </script>
+</body>
+</html>
